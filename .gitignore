@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.DS_Store
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+npm-debug.log*
+backend/prisma/*.db
+backend/prisma/*.db-journal
+cypress/screenshots/
+cypress/videos/

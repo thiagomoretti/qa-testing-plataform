@@ -1,0 +1,773 @@
+{
+  "info": {
+    "_postman_id": "3e43e58a-df35-4591-88ee-6b59c6e9ad06",
+    "name": "New Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56795353",
+    "_collection_link": "https://go.postman.co/collection/56795353-3e43e58a-df35-4591-88ee-6b59c6e9ad06?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "QA Testing Platform – API Tests",
+      "item": [
+        {
+          "name": "01 - Autenticação (Login)",
+          "item": [
+            {
+              "name": "API001 - Login com credenciais válidas.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API001 - Status HTTP deve ser 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API001 - Deve retornar um token JWT\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.token).to.exist;\r",
+                      "    pm.expect(response.token).to.be.a(\"string\");\r",
+                      "    pm.expect(response.token).to.not.be.empty;\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API001 - Deve retornar os dados do usuário\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.user).to.exist;\r",
+                      "    pm.expect(response.user.name).to.equal(\"Administrador QA\");\r",
+                      "    pm.expect(response.user.email).to.equal(\"admin@qa.local\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API001 - Usuário deve possuir perfil ADMIN\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.user.role).to.equal(\"ADMIN\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API001 - Usuário deve estar ativo\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.user.active).to.equal(true);\r",
+                      "    pm.collectionVariables.set(\"token\", response.token);\r",
+                      "});\r",
+                      "\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"admin@qa.local\",\r\n  \"password\": \"Admin@123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API002 — Senha incorreta",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API002 - Status deve ser 401\", function (){\r",
+                      "    pm.expect(pm.response.code).to.equal(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API002 - Deve retornar erro de credenciais inválidas\", function (){\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.error.code).to.equal(\"INVALID_CREDENTIALS\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API002 - Deve apresentar mensagem de erro'\", function (){\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.error.message).to.equal(\"Invalid email or password\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API002 - Não deve retornar token'\", function (){\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.token).to.be.undefined;\r",
+                      "});\r",
+                      "\r",
+                      "\r",
+                      "\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"admin@qa.local\",\r\n  \"password\": \"senhaerrada@123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API003 — Login com e-mail inexistente.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API003 - Status deve ser 401\", function (){\r",
+                      "    pm.expect(pm.response.code).to.equal(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API003 - Deve rejeitar credenciais\", function (){\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.error.code).to.equal(\"INVALID_CREDENTIALS\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API003 - Deve apresentar mensagem genérica\", function (){\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.error.message).to.equal(\"Invalid email or password\")\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API003 - Não deve retornar token\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.token).to.be.undefined;\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"naoexiste@qa.local\",\r\n  \"password\": \"Admin@123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API004 — Campos vazios",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API004 - Status deve ser 422\", function () {\r",
+                      "    pm.expect(pm.response.code).to.equal(422);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API004 - Deve retornar erro de validação\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.code).to.equal(\"VALIDATION_ERROR\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API004 - Deve informar falha de validação\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.message).to.equal(\"Payload validation failed\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API004 - Não deve retornar token\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.token).to.be.undefined;\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"\",\r\n  \"password\": \"\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API005 — E-mail em formato inválido",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API005 - Status deve ser 422\", function () {\r",
+                      "    pm.expect(pm.response.code).to.equal(422);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API005 - Deve retornar erro de validação\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.code).to.equal(\"VALIDATION_ERROR\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API005 - Deve indicar falha de validação\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.message).to.equal(\"Payload validation failed\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API005 - Não deve retornar token\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.token).to.be.undefined;\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API005 - Deve identificar o campo email\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.details[0].field).to.equal(\"email\");\r",
+                      "    pm.expect(response.error.details[0].message)\r",
+                      "        .to.equal(\"A valid email is required\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"thiago-email-invalido\",\r\n  \"password\": \"Admin@123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API006 — E-mail com espaços em branco.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API006 - Status deve ser 422\", function () {\r",
+                      "    pm.expect(pm.response.code).to.equal(422);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API006 - Deve retornar erro de validação\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.error.code).to.equal(\"VALIDATION_ERROR\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API006 - Deve identificar o campo email\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.details[0].field).to.equal(\"email\");\r",
+                      "    pm.expect(response.error.details[0].message)\r",
+                      "        .to.equal(\"A valid email is required\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API006 - Não deve retornar token\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.token).to.be.undefined;\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"   \",\r\n  \"password\": \"Admin@123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API007 — Usuário inativo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API007 - Status deve ser 401\", function () {\r",
+                      "    pm.expect(pm.response.code).to.equal(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API007 - Deve bloquear usuário inativo\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.code).to.equal(\"INVALID_CREDENTIALS\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API007 - Deve apresentar mensagem de erro\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.message).to.equal(\"Invalid email or password\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API007 - Não deve retornar token\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.token).to.be.undefined;\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"usuario3@qa.local\",\r\n  \"password\": \"User@123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "02 - Sessão e Tokens",
+          "item": [
+            {
+              "name": "API008 — Acesso à sessão sem token.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API008-Status HTTP deve ser 401\", function () {\r",
+                      "    pm.response.to.have.status(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API008-Deve retornar erro UNAUTHORIZED\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.error.code).to.equal(\"UNAUTHORIZED\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API008-Deve informar que o token é obrigatório\", function (){\r",
+                      "    const response = pm.response.json();\r",
+                      "    pm.expect(response.error.message).to.equal(\"Authentication token is required\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API008 - Não deve retornar dados do usuário\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response).not.to.have.property(\"user\");\r",
+                      "    pm.expect(response).not.to.have.property(\"token\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/me",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API009 — Acesso à sessão com token válido.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API009 - Status HTTP deve ser 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API009 - Deve retornar os dados do usuário\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.id).to.exist;\r",
+                      "    pm.expect(response.name).to.exist;\r",
+                      "    pm.expect(response.email).to.exist;\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API009 - Deve identificar o administrador\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.name).to.equal(\"Administrador QA\");\r",
+                      "    pm.expect(response.email).to.equal(\"admin@qa.local\");\r",
+                      "    pm.expect(response.role).to.equal(\"ADMIN\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API009 - Usuário deve estar ativo\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.active).to.equal(true);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API009 - Não deve expor a senha\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response).to.not.have.property(\"password\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/me",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API010 — Acesso com token inválido",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"API010 - Status HTTP deve ser 401\", function () {\r",
+                      "    pm.response.to.have.status(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API010 - Deve retornar erro INVALID_TOKEN\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.code).to.equal(\"INVALID_TOKEN\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API010 - Deve informar token inválido ou expirado\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response.error.message).to.equal(\r",
+                      "        \"Invalid or expired authentication token\"\r",
+                      "    );\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"API010 - Não deve retornar dados do usuário\", function () {\r",
+                      "    const response = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(response).to.not.have.property(\"user\");\r",
+                      "    pm.expect(response).to.not.have.property(\"token\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{auth_secret_0zph}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/me",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API011 — Token expirado.",
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{json_web_token_17tq}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3001/api/auth/me",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "03 - Segurança",
+          "item": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "auth_secret_0zph",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0ted",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_17tq",
+      "secret": true
+    }
+  ]
+}

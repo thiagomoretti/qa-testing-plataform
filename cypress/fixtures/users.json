@@ -1,0 +1,14 @@
+{
+  "validAdmin": {
+    "email": "admin@qa.local",
+    "password": "Admin@123"
+  },
+  "invalidAdmin": {
+    "email": "admin@qa.local",
+    "password": "Wrong@123"
+  },
+  "inactiveUser": {
+    "email": "usuario3@qa.local",
+    "password": "User@123"
+  }
+}
